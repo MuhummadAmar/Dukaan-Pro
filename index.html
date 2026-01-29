@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dukaan Pro - Retail Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        :root {
+            --primary: #4f46e5;
+            --bg-dark: #020617;
+            --text-main: #f8fafc;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            -webkit-tap-highlight-color: transparent; 
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* --- LANGUAGE SPECIFIC STYLING --- */
+        .lang-ur { font-family: 'Noto Sans Arabic', sans-serif; }
+        .lang-ur [data-t] { font-size: 1.1em; font-weight: 800; line-height: 1.6; }
+        .lang-ur .nav-label { font-size: 9px !important; font-weight: 900; }
+
+        /* --- UI COMPONENTS --- */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: slideUp 0.3s ease-out; }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-premium { background-color: #0f172a; border: 1px solid #1e293b; border-radius: 1.25rem; }
+        .glass { background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .btn-primary { background: #4f46e5; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25); }
+
+        /* FAB UI */
+        .fab-container { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 50; top: -16px; width: 65px; }
+        .fab-button { width: 54px; height: 54px; background: #4f46e5; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4); border: 4px solid #020617; }
+        .fab-button:active { transform: scale(0.9); }
+        .fab-label { font-size: 8px; font-weight: 900; text-transform: uppercase; color: #818cf8; margin-top: 2px; }
+
+        input, select, textarea { background-color: #0f172a !important; border: 1px solid #1e293b !important; color: white !important; outline: none !important; }
+        input:focus, select:focus { border-color: #4f46e5 !important; }
+        
+        .chip-container { display: flex; overflow-x: auto; gap: 8px; scrollbar-width: none; padding: 4px 0; }
+        .chip-container::-webkit-scrollbar { display: none; }
+        
+        .chip { white-space: nowrap; padding: 10px 18px; border-radius: 100px; font-size: 12px; font-weight: 700; border: 1px solid #1e293b; background: #0f172a; color: #94a3b8; transition: all 0.2s; }
+        .chip.active { background: #4f46e5; color: white; border-color: #4f46e5; }
+
+        .thumb-inventory { width: 52px; height: 52px; border-radius: 0.75rem; object-fit: cover; background: #1e293b; flex-shrink: 0; }
+        .img-preview-box { width: 100%; aspect-ratio: 1/1; border: 2px dashed #334155; border-radius: 1.5rem; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #020617; cursor: pointer; position: relative; }
+        .img-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        .toggle-switch { display: flex; background: #1e293b; padding: 4px; border-radius: 12px; gap: 4px; }
+        .toggle-switch button { flex: 1; padding: 8px; border-radius: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; transition: all 0.2s; color: #64748b; }
+        .toggle-switch button.active { background: #4f46e5; color: white; }
+
+        .report-tab-btn { flex: 1; padding: 10px; border-radius: 12px; font-size: 11px; font-weight: 800; color: #94a3b8; transition: all 0.2s; }
+        .report-tab-btn.active { background: #4f46e5; color: white; }
+
+        .sold-tab-btn { flex: 1; padding: 12px; border-radius: 14px; font-size: 11px; font-weight: 800; text-transform: uppercase; color: #94a3b8; transition: all 0.2s; }
+        .sold-tab-btn.active { background: #4f46e5; color: white; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2); }
+    </style>
+</head>
+<body class="dark transition-colors duration-300">
+
+    <!-- SETUP OVERLAY -->
+    <div id="setup-screen" class="fixed inset-0 z-[200] flex items-center justify-center p-6 hidden">
+        <div class="bg-slate-900 w-full max-w-md rounded-[2.5rem] shadow-2xl p-10 border border-slate-800 text-center">
+            <div class="bg-indigo-600 w-20 h-20 rounded-3xl flex items-center justify-center text-white shadow-2xl mb-6 mx-auto">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+            </div>
+            <h2 class="text-3xl font-black text-white mb-2" data-t="setupTitle">Dukaan Pro</h2>
+            <p class="text-slate-400 text-sm mb-8" data-t="setupWelcome">Let's set up your shop profile.</p>
+            <input type="text" id="setup-shop-input" placeholder="Shop Name" class="w-full p-5 rounded-2xl mb-4 text-center text-xl font-bold">
+            <button onclick="handleSetupFinish()" class="w-full py-5 btn-primary text-white rounded-2xl font-black uppercase" data-t="getStarted">Get Started</button>
+        </div>
+    </div>
+
+    <!-- BACKUP REMINDER MODAL -->
+    <div id="backup-reminder-modal" class="fixed inset-0 z-[250] flex items-center justify-center p-6 hidden bg-slate-950/80 backdrop-blur-md">
+        <div class="bg-slate-900 w-full max-w-md rounded-[2.5rem] shadow-2xl p-8 border border-slate-800 text-center">
+            <div class="bg-amber-500 w-16 h-16 rounded-2xl flex items-center justify-center text-white shadow-xl mb-6 mx-auto">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            </div>
+            <h2 class="text-2xl font-black text-white mb-2" data-t="backupReminder">Backup Reminder</h2>
+            <p class="text-slate-400 text-sm mb-8 leading-relaxed" data-t="backupReminderMsg">It has been more than 15 days since your last backup. Export your data to stay safe.</p>
+            <div class="flex flex-col gap-3">
+                <button onclick="handleBackupReminderAction()" class="w-full py-4 btn-primary text-white rounded-2xl font-black uppercase" data-t="backup">Export Now</button>
+                <button onclick="document.getElementById('backup-reminder-modal').classList.add('hidden')" class="w-full py-3 text-slate-500 font-bold uppercase text-xs" data-t="later">Remind me later</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-50 px-6 py-4 glass flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="bg-indigo-600 w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+            </div>
+            <h1 class="hidden sm:block font-extrabold text-white text-lg tracking-tight">Dukaan Pro</h1>
+        </div>
+        <div class="absolute left-1/2 -translate-x-1/2 bg-indigo-900/30 px-5 py-2 border border-indigo-800 rounded-full">
+            <span id="header-shop-name" class="text-xs font-black text-indigo-300 uppercase tracking-widest">Shop Name</span>
+        </div>
+        <button onclick="toggleLanguage()" class="font-extrabold text-[10px] bg-indigo-900/40 text-indigo-300 px-4 py-2 rounded-xl border border-indigo-800" id="lang-btn">اردو</button>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-5xl mx-auto px-4 py-6 pb-40">
+        
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="tab-content active space-y-8">
+            <!-- REASSURANCE BANNER -->
+            <div class="bg-indigo-900/20 p-4 rounded-2xl border border-indigo-800/40 flex items-center gap-4">
+                <div class="bg-indigo-600/30 p-2 rounded-xl text-indigo-400">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <p class="text-[11px] font-black text-indigo-300 uppercase tracking-wider" data-t="dataReassurance">Your data is Safe. Export Data in BACKUP</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="stat-cards"></div>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="md:col-span-2 card-premium p-6 border-indigo-900/50">
+                    <div class="flex items-center justify-between mb-8">
+                        <h4 class="font-extrabold text-lg text-white" data-t="todaySummary">Today's Summary</h4>
+                        <p class="text-xs text-slate-500 font-bold" id="current-date"></p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-8">
+                        <div class="space-y-1">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest" data-t="totalSales">Today's Sales</p>
+                            <p class="text-3xl font-black text-white" id="today-sales-val">Rs.0</p>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest" data-t="totalProfit">Today's Profit</p>
+                            <p class="text-3xl font-black text-emerald-400" id="today-profit-val">Rs.0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-premium p-6 bg-indigo-600 text-white flex flex-col justify-between overflow-hidden relative border-none">
+                    <h4 class="font-bold text-base mb-2 z-10" data-t="reports">Business Reports</h4>
+                    <button onclick="document.getElementById('reports-section').scrollIntoView({behavior:'smooth'})" class="bg-white text-indigo-600 px-4 py-2 rounded-lg text-[10px] font-black uppercase w-fit z-10" data-t="view">View Stats</button>
+                    <svg class="absolute -bottom-6 -right-6 text-white/10" width="140" height="140" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </div>
+            </div>
+
+            <!-- INTEGRATED REPORTS SECTION -->
+            <div id="reports-section" class="pt-2 space-y-6">
+                <div class="flex flex-col gap-1">
+                    <h3 class="font-black text-xl text-white" data-t="businessReports">Business Reports</h3>
+                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest" data-t="analyzeMsg">Analyze performance by time periods</p>
+                </div>
+                
+                <div class="flex bg-slate-800/80 p-1 rounded-2xl w-full border border-slate-700 overflow-hidden">
+                    <button onclick="changeReportPeriod('daily')" class="report-tab-btn active" id="report-daily-btn" data-t="daily">Today</button>
+                    <button onclick="changeReportPeriod('weekly')" class="report-tab-btn" id="report-weekly-btn" data-t="weekly">Weekly</button>
+                    <button onclick="changeReportPeriod('monthly')" class="report-tab-btn" id="report-monthly-btn" data-t="monthly">Monthly</button>
+                    <button onclick="changeReportPeriod('yearly')" class="report-tab-btn" id="report-yearly-btn" data-t="yearly">Yearly</button>
+                </div>
+
+                <div id="report-filter-container" class="animate-in fade-in duration-300">
+                    <div id="week-selector" class="hidden">
+                        <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2 px-2" data-t="selectWeek">Select a date in the week</label>
+                        <input type="date" id="report-week-input" onchange="renderReports()" class="w-full p-4 rounded-xl font-bold">
+                    </div>
+                    <div id="month-selector" class="hidden space-y-4">
+                         <div class="flex items-center justify-between px-2">
+                             <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest" data-t="selectMonth">Pick Month</label>
+                             <select id="report-year-input" onchange="renderReports()" class="bg-transparent border-none text-xs font-black text-indigo-400 p-0 outline-none"></select>
+                         </div>
+                        <div class="chip-container" id="month-chips"></div>
+                    </div>
+                    <div id="year-selector" class="hidden">
+                        <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2 px-2" data-t="selectYear">Select Year</label>
+                        <select id="report-yearly-input" onchange="renderReports()" class="w-full p-4 rounded-xl font-bold"></select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4" id="report-stats"></div>
+            </div>
+        </section>
+
+        <!-- SHORTAGE (LOW STOCK) LIST VIEW -->
+        <section id="shortage-view" class="tab-content space-y-6">
+            <div class="flex items-center gap-3">
+                <button onclick="switchTab('dashboard')" class="p-2 rounded-xl bg-slate-800 text-slate-400"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+                <h3 class="font-black text-2xl text-white" data-t="shortageList">Shortage Items</h3>
+            </div>
+            <div id="shortage-product-list" class="grid sm:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ITEMS SOLD REPORT VIEW -->
+        <section id="items-sold-view" class="tab-content space-y-6">
+            <div class="flex items-center gap-3">
+                <button onclick="switchTab('dashboard')" class="p-2 rounded-xl bg-slate-800 text-slate-400"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+                <h3 class="font-black text-2xl text-white" data-t="itemsSoldReport">Items Sold Report</h3>
+            </div>
+            
+            <div class="flex bg-slate-800/80 p-1 rounded-2xl w-full border border-slate-700">
+                <button onclick="changeItemsSoldPeriod('daily')" class="sold-tab-btn active" id="sold-daily-btn" data-t="daily">Daily</button>
+                <button onclick="changeItemsSoldPeriod('weekly')" class="sold-tab-btn" id="sold-weekly-btn" data-t="weekly">Weekly</button>
+                <button onclick="changeItemsSoldPeriod('monthly')" class="sold-tab-btn" id="sold-monthly-btn" data-t="monthly">Monthly</button>
+            </div>
+
+            <div id="items-sold-list" class="space-y-3 pb-20"></div>
+        </section>
+
+        <!-- INVENTORY -->
+        <section id="inventory" class="tab-content space-y-6">
+            <div class="flex flex-col md:flex-row gap-4">
+                <input type="text" id="inventory-search" placeholder="Search products..." oninput="renderInventory()" class="flex-1 px-6 py-4 rounded-2xl border border-slate-800 bg-slate-900 text-white outline-none">
+                <button onclick="openProductModal()" class="btn-primary text-white px-8 py-4 rounded-2xl font-bold flex items-center justify-center gap-2">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                    <span data-t="addProduct">Add Item</span>
+                </button>
+            </div>
+            <div class="chip-container" id="inventory-category-chips"></div>
+            <div id="product-list" class="grid sm:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- KHATA SECTION -->
+        <section id="khata" class="tab-content space-y-6">
+            <div class="flex justify-between items-center">
+                <h3 class="font-black text-2xl text-white" data-t="khata">Khata Ledger</h3>
+                <button onclick="openPersonModal()" class="btn-primary text-white px-6 py-3 rounded-2xl font-bold flex items-center gap-2">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg>
+                    <span data-t="addPerson">Add Person</span>
+                </button>
+            </div>
+            <div id="khata-people-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- PERSON DETAILS (LEDGER) -->
+        <section id="khata-details" class="tab-content space-y-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <button onclick="switchTab('khata')" class="p-2 rounded-xl bg-slate-800 text-slate-400"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+                    <div>
+                        <h3 class="font-black text-2xl text-white" id="active-khata-name">Name</h3>
+                        <p class="text-xs text-slate-500 font-bold" id="active-khata-phone">Phone</p>
+                    </div>
+                </div>
+                <button onclick="editPerson()" class="p-3 rounded-xl bg-slate-800 text-indigo-400"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="card-premium p-5 border-emerald-900/30 text-center">
+                    <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1" data-t="theyOweMe">They Owe Me</p>
+                    <p class="text-2xl font-black text-emerald-400" id="details-receive-val">Rs.0</p>
+                </div>
+                <div class="card-premium p-5 border-rose-900/30 text-center">
+                    <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1" data-t="iOweThem">I Owe Them</p>
+                    <p class="text-2xl font-black text-rose-400" id="details-pay-val">Rs.0</p>
+                </div>
+            </div>
+
+            <button onclick="openEntryModal()" class="w-full py-5 bg-indigo-600 text-white rounded-2xl font-black uppercase tracking-widest shadow-xl active:scale-95" data-t="addEntry">Add New Entry</button>
+
+            <div id="khata-trans-list" class="space-y-3 pb-20"></div>
+        </section>
+
+        <!-- CATEGORIES / GROUPS -->
+        <section id="categories" class="tab-content space-y-6">
+            <h3 class="font-black text-2xl text-white" data-t="manageCategories">Groups & Categories</h3>
+            <div class="card-premium p-6 space-y-4">
+                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest px-2" data-t="categoryName">Group Name</label>
+                <div class="flex gap-2">
+                    <input type="text" id="category-input" placeholder="e.g. Electronics" class="flex-1 p-4 rounded-2xl font-bold border border-slate-800 bg-slate-900 text-white outline-none">
+                    <button onclick="saveCategory()" class="btn-primary text-white px-6 rounded-2xl font-bold" data-t="add">Add</button>
+                </div>
+            </div>
+            <div id="category-sales-list" class="grid grid-cols-1 gap-4"></div>
+        </section>
+
+        <!-- SALES POS -->
+        <section id="sales" class="tab-content h-[75vh]">
+            <div class="grid lg:grid-cols-12 gap-6 h-full">
+                <div class="lg:col-span-7 flex flex-col gap-4 overflow-hidden">
+                    <input type="text" id="pos-search" placeholder="Search item..." oninput="renderPOSItems()" class="w-full px-6 py-4 rounded-2xl bg-slate-900 border border-slate-800 text-white outline-none">
+                    <div id="pos-items" class="flex-1 overflow-y-auto grid grid-cols-2 gap-3 pr-2"></div>
+                </div>
+                <div class="lg:col-span-5 flex flex-col card-premium overflow-hidden border-2 border-indigo-900/50">
+                    <div class="p-5 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
+                        <h3 class="font-bold text-white flex items-center gap-2">
+                            <svg class="text-indigo-400" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+                            <span data-t="cart">Cart</span>
+                        </h3>
+                        <button onclick="clearCart()" class="text-[10px] text-slate-500 hover:text-red-400 uppercase font-black" data-t="clear">Clear</button>
+                    </div>
+                    <div id="cart-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+                    <div class="p-6 bg-slate-900 border-t border-slate-800">
+                        <div class="flex justify-between items-center mb-6"><span class="font-bold text-slate-500 text-[10px] uppercase" data-t="totalBill">Grand Total</span><span class="text-3xl font-black text-indigo-400" id="cart-total">Rs.0</span></div>
+                        <button onclick="handleCheckout()" class="w-full py-5 btn-primary text-white rounded-2xl font-black uppercase shadow-xl" data-t="completeSale">Complete Sale</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HISTORY -->
+        <section id="history" class="tab-content space-y-6">
+            <h3 class="font-black text-2xl text-white" data-t="history">History</h3>
+            <div id="sales-history" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- BACKUP SECTION (REPLACED SETTINGS) -->
+        <section id="settings" class="tab-content space-y-8">
+            <div class="card-premium p-8">
+                <div class="flex flex-col gap-1 mb-8">
+                    <h4 class="font-black text-2xl text-white" data-t="settings">BACKUP</h4>
+                    <p class="text-[11px] font-black text-indigo-400 uppercase tracking-widest" data-t="dataReassurance">Your data is Safe. Export Data in BACKUP</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <button onclick="backupData()" class="p-8 border-2 border-slate-800 rounded-3xl flex flex-col items-center gap-4 hover:border-indigo-500 bg-slate-900/50 transition-all active:scale-95 group">
+                        <div class="bg-indigo-900/30 p-4 rounded-2xl text-indigo-400 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        </div>
+                        <span class="font-black text-white uppercase text-sm tracking-widest" data-t="backup">Export Backup</span>
+                    </button>
+                    <label class="p-8 border-2 border-slate-800 rounded-3xl flex flex-col items-center gap-4 hover:border-emerald-500 bg-slate-900/50 cursor-pointer transition-all active:scale-95 group">
+                        <div class="bg-emerald-900/30 p-4 rounded-2xl text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white transition-all">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                        </div>
+                        <span class="font-black text-white uppercase text-sm tracking-widest" data-t="restore">Restore Data</span>
+                        <input type="file" id="restore-input" class="hidden" accept=".json" onchange="restoreData(event)">
+                    </label>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900 border-t border-slate-800 px-2 pb-8 pt-3">
+        <div class="max-w-2xl mx-auto flex items-end justify-between">
+            <div class="flex flex-1 justify-around items-center">
+                <button onclick="switchTab('dashboard')" class="nav-btn flex flex-col items-center gap-1 text-indigo-600" id="btn-dashboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                    <span class="nav-label text-[8px] font-black uppercase tracking-widest" data-t="dashboard">Home</span>
+                </button>
+                <button onclick="switchTab('inventory')" class="nav-btn flex flex-col items-center gap-1 text-slate-500" id="btn-inventory">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                    <span class="nav-label text-[8px] font-black uppercase tracking-widest" data-t="inventory">Stock</span>
+                </button>
+                <button onclick="switchTab('khata')" class="nav-btn flex flex-col items-center gap-1 text-slate-500" id="btn-khata">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    <span class="nav-label text-[8px] font-black uppercase tracking-widest" data-t="khata">Khata</span>
+                </button>
+            </div>
+            <div class="fab-container">
+                <button onclick="switchTab('sales')" class="fab-button text-white" id="btn-sales">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <span class="fab-label" data-t="sales">Sale</span>
+            </div>
+            <div class="flex flex-1 justify-around items-center">
+                <button onclick="switchTab('categories')" class="nav-btn flex flex-col items-center gap-1 text-slate-500" id="btn-categories">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span class="nav-label text-[8px] font-black uppercase tracking-widest" data-t="categories">Groups</span>
+                </button>
+                <button onclick="switchTab('history')" class="nav-btn flex flex-col items-center gap-1 text-slate-500" id="btn-history">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M12 7v5l4 2"/></svg>
+                    <span class="nav-label text-[8px] font-black uppercase tracking-widest" data-t="history">History</span>
+                </button>
+                <button onclick="switchTab('settings')" class="nav-btn flex flex-col items-center gap-1 text-slate-500" id="btn-settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    <span class="nav-label text-[8px] font-black uppercase tracking-widest" data-t="settings">BACKUP</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[300] hidden bg-indigo-600 text-white px-6 py-3 rounded-full shadow-2xl font-black uppercase text-xs items-center gap-3 animate-bounce">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        <span id="toast-msg">Success</span>
+    </div>
+
+    <!-- PRODUCT MODAL -->
+    <div id="product-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-slate-900 w-full max-md rounded-3xl p-8 border border-slate-800 overflow-y-auto max-h-[90vh]"><h3 class="text-2xl font-black mb-8 text-white" id="modal-title" data-t="addProduct">Add Product</h3>
+            <form id="product-form" onsubmit="window.saveProduct(event)" class="space-y-5">
+                <input type="hidden" id="edit-product-id"><input type="hidden" id="p-image-data">
+                <div class="img-preview-box mx-auto" onclick="document.getElementById('p-image-input').click()"><div id="img-placeholder" class="text-slate-600 flex flex-col items-center gap-2"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span class="text-[10px] font-black" data-t="selectImage">Select Image</span></div><img id="img-preview" class="hidden"></div><input type="file" id="p-image-input" accept="image/*" class="hidden" onchange="window.handleImageSelect(event)">
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-[10px] font-black text-slate-500 uppercase mb-2 px-2" data-t="productCode">Product Code</label><input id="p-code" class="w-full p-4 rounded-2xl bg-slate-800 font-bold border border-slate-800 text-white outline-none" placeholder="e.g. Code-123"></div>
+                    <div><label class="block text-[10px] font-black text-slate-500 uppercase mb-2 px-2" data-t="unit">Unit</label><select id="p-unit" class="w-full p-4 rounded-2xl bg-slate-800 font-bold border border-slate-800 text-white outline-none"><option value="single" data-t="single">Single</option><option value="kg" data-t="kg">Kg</option><option value="gram" data-t="gram">Gram</option><option value="litre" data-t="litre">Litre</option><option value="ml" data-t="ml">Ml</option><option value="dozen" data-t="dozen">Dozen</option><option value="packet" data-t="packet">Packet</option><option value="box" data-t="box">Box</option></select></div>
+                </div>
+                <div><label class="block text-[10px] font-black text-slate-500 uppercase mb-2 px-2" data-t="category">Category</label><select id="p-category" class="w-full p-4 rounded-2xl bg-slate-800 font-bold border border-slate-800 text-white outline-none"></select></div>
+                <div><label class="block text-[10px] font-black text-slate-500 uppercase mb-2 px-2" data-t="productName">Name</label><input required id="p-name" class="w-full p-4 rounded-2xl bg-slate-800 font-bold border border-slate-800 text-white outline-none"></div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-[10px] font-black text-slate-500 uppercase mb-2 px-2" data-t="costPrice">Cost</label><input required type="number" id="p-cost" class="w-full p-4 rounded-2xl bg-slate-800 font-bold border border-slate-800 text-white outline-none"></div>
+                    <div><label class="block text-[10px] font-black text-slate-500 uppercase mb-2 px-2" data-t="sellPrice">Sale</label><input required type="number" id="p-sell" class="w-full p-4 rounded-2xl bg-slate-800 font-bold border border-slate-800 text-white outline-none"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-[10px] font-black text-slate-500 uppercase mb-2 px-2" data-t="otherExpenses">Extra Expenses</label><input type="number" id="p-expenses" value="0" class="w-full p-4 rounded-2xl bg-slate-800 font-bold border border-slate-800 text-white outline-none"></div>
+                    <div><label class="block text-[10px] font-black text-slate-500 uppercase mb-2 px-2" data-t="stock">Stock</label><input required type="number" id="p-stock" class="w-full p-4 rounded-2xl bg-slate-800 font-bold border border-slate-800 text-white outline-none"></div>
+                </div>
+                <div class="flex gap-4 pt-6"><button type="button" onclick="window.closeProductModal()" class="flex-1 p-4 rounded-2xl bg-slate-800 text-white" data-t="cancel">Cancel</button><button type="submit" class="flex-2 btn-primary text-white p-4 rounded-2xl font-black uppercase" data-t="save">Save</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PERSON MODAL -->
+    <div id="person-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-slate-900 w-full max-w-sm rounded-3xl p-8 border border-slate-800">
+            <h3 class="text-xl font-black mb-6 text-white" id="person-modal-title" data-t="addPerson">Add Person</h3>
+            <div class="space-y-4">
+                <input type="hidden" id="edit-person-id">
+                <div><label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1 px-2" data-t="personName">Name</label><input id="k-name" type="text" class="w-full p-4 rounded-2xl font-bold border border-slate-800 bg-slate-900 text-white outline-none"></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1 px-2" data-t="phone">Phone</label><input id="k-phone" type="tel" class="w-full p-4 rounded-2xl font-bold border border-slate-800 bg-slate-900 text-white outline-none"></div>
+                <div class="flex gap-3 pt-4">
+                    <button onclick="document.getElementById('person-modal').classList.add('hidden')" class="flex-1 p-4 rounded-2xl bg-slate-800 text-white font-bold" data-t="cancel">Cancel</button>
+                    <button onclick="window.savePerson()" class="flex-2 btn-primary text-white p-4 rounded-2xl font-black" data-t="save">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ENTRY MODAL -->
+    <div id="entry-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-slate-900 w-full max-w-sm rounded-3xl p-8 border border-slate-800 overflow-y-auto max-h-[90vh]">
+            <h3 class="text-xl font-black mb-6 text-white" id="entry-modal-title" data-t="addEntry">New Entry</h3>
+            <div class="space-y-4">
+                <input type="hidden" id="edit-entry-id">
+                <div class="toggle-switch"><button id="mode-cash-btn" class="active" onclick="window.toggleEntryMode('cash')">Cash</button><button id="mode-product-btn" onclick="window.toggleEntryMode('product')">Product</button></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1" data-t="type">Type</label><select id="e-type" class="w-full p-4 rounded-2xl font-bold" onchange="window.calculateEntryTotal()"><option value="receive" data-t="theyOweMe">They Owe Me (Udhar)</option><option value="pay" data-t="iOweThem">I Owe Them (Loan)</option></select></div>
+                <div id="entry-product-field" class="hidden">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1" data-t="product">Product</label><select id="e-product-id" class="w-full p-4 rounded-2xl font-bold mb-4" onchange="window.calculateEntryTotal()"></select>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1" data-t="quantity">Qty</label><input id="e-qty" type="number" value="1" min="1" class="w-full p-4 rounded-2xl font-bold" oninput="window.calculateEntryTotal()">
+                </div>
+                <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1" data-t="amount">Amount</label><input id="e-amount" type="number" class="w-full p-4 rounded-2xl font-bold border border-slate-800 bg-slate-900 text-white outline-none"></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1" data-t="note">Note</label><input id="e-note" type="text" class="w-full p-4 rounded-2xl font-bold border border-slate-800 bg-slate-900 text-white outline-none"></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1" data-t="date">Date</label><input id="e-date" type="date" class="w-full p-4 rounded-2xl font-bold text-white border border-slate-800 bg-slate-900 outline-none"></div>
+                <div class="flex gap-3 pt-4">
+                    <button onclick="document.getElementById('entry-modal').classList.add('hidden')" class="flex-1 p-4 rounded-2xl bg-slate-800 text-white font-bold" data-t="cancel">Cancel</button>
+                    <button onclick="window.saveKhataEntry()" class="flex-2 btn-primary text-white p-4 rounded-2xl font-black" data-t="save">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Constants and State
+        const LABELS = {
+            en: {
+                dashboard: 'Home', inventory: 'Stock', khata: 'Khata', sales: 'Sale', history: 'History', settings: 'BACKUP',
+                totalSales: 'Net Sales', totalProfit: 'Profit', stockValue: 'Stock Value', lowStock: 'Shortage',
+                todaySummary: "Today's Summary", cart: "Cart", totalBill: "Total Bill", reports: "Reports", view: "View", 
+                clear: "Clear", addPerson: "Add Person", personName: "Name", phone: "Phone", theyOweMe: "They Owe Me", 
+                iOweThem: "I Owe Them", addEntry: "New Entry", editEntry: "Edit Entry", youWillReceive: "Receive", 
+                youHaveToPay: "Pay", amount: "Amount", note: "Note", type: "Type", date: "Date", manageCategories: "Groups & Categories", 
+                categoryName: "Group Name", add: "Add", all: "All", unassigned: "No Cat", today: "Today", weekly: "Weekly", 
+                monthly: "Monthly", yearly: "Yearly", editPerson: "Edit Person", addProduct: "Add Product", 
+                productName: "Item Name", costPrice: "Cost", sellPrice: "Sale Price", stock: "Stock", save: "Save", 
+                cancel: "Cancel", completeSale: "Finish Sale", backup: "Backup", restore: "Restore", 
+                selectImage: "Select Image", productImage: "Image", product: "Product", quantity: "Qty",
+                businessReports: "Business Reports", thisMonth: "Month", analyzeMsg: "Analyze performance by periods", 
+                selectMonth: "Month", selectYear: "Year", selectWeek: "Week", salesCount: "Sales Count", itemsSold: "Items Sold",
+                itemsSoldReport: "Items Sold Report", shortageList: "Shortage List", productCode: "Product Code",
+                otherExpenses: "Extra Expenses", unit: "Unit", categories: "Groups",
+                single: "Single", kg: "Kg", gram: "Gram", litre: "Litre", ml: "Ml", dozen: "Dozen", packet: "Packet", box: "Box",
+                backupReminder: "Backup Reminder", backupReminderMsg: "It has been more than 15 days since your last backup. Export your data to stay safe.",
+                later: "Later", dataReassurance: "Your data is Safe. Export Data in BACKUP"
+            },
+            ur: {
+                dashboard: 'ہوم', inventory: 'اسٹاک', khata: 'کھاتہ', sales: 'نئی فروخت', history: 'ہسٹری', settings: 'بیک اپ',
+                totalSales: 'کل فروخت', totalProfit: 'منافع', stockValue: 'اسٹاک ویلیو', lowStock: 'کم اسٹاک',
+                todaySummary: "آج کی رپورٹ", cart: "لسٹ", totalBill: "کل بل", reports: "رپورٹ", view: "دیکھیں", 
+                clear: "صاف کریں", addPerson: "نیا بندہ", personName: "نام", phone: "فون", theyOweMe: "گاہک ادھار", 
+                iOweThem: "میرا ادھار", addEntry: "نیا اندراج", editEntry: "تبدیلی", youWillReceive: "آپ لیں گے", 
+                youHaveToPay: "آپ دیں گے", amount: "رقم", note: "نوٹ", type: "قسم", date: "تاریخ", manageCategories: "گروپس اور کیٹیگریز", 
+                categoryName: "گروپ کا نام", add: "شامل کریں", all: "سب", unassigned: "بغیر کیٹیگری", today: "آج", weekly: "ہفتہ وار", 
+                monthly: "ماہانہ", yearly: "سالانہ", editPerson: "تبدیلی", addProduct: "نیا آئٹم", 
+                productName: "نام", costPrice: "خرید قیمت", sellPrice: "فروخت قیمت", stock: "موجودہ اسٹاک", save: "محفوظ کریں", 
+                cancel: "منسوخ", completeSale: "بل بنائیں", backup: "بیک اپ", restore: "ڈیٹا", 
+                selectImage: "تصویر لگائیں", productImage: "تصویر", product: "آئٹم", quantity: "تعداد",
+                businessReports: "رپورٹ", thisMonth: "مہینہ", analyzeMsg: "کاروبار کا جائزہ لیں", 
+                selectMonth: "مہینہ", selectYear: "سال", selectWeek: "ہفتہ", salesCount: "سیلز", itemsSold: "کل آئٹمز",
+                itemsSoldReport: "آئٹمز رپورٹ", shortageList: "کم اسٹاک", productCode: "کوڈ",
+                otherExpenses: "اضافی خرچہ", unit: "یونٹ", categories: "گروپس",
+                single: "سنگل", kg: "کلو", gram: "گرام", litre: "لیٹر", ml: "ملی لیٹر", dozen: "درجن", packet: "پیکٹ", box: "باکس",
+                backupReminder: "بیک اپ کی یاد دہانی", backupReminderMsg: "آپ کے آخری بیک اپ کو 15 دن سے زیادہ ہو چکے ہیں۔ اپنے ڈیٹا کو محفوظ رکھنے کے لیے ایکسپورٹ کریں۔",
+                later: "بعد میں", dataReassurance: "آپ کا ڈیٹا محفوظ ہے۔ بیک اپ سیکشن میں ڈیٹا ایکسپورٹ کریں"
+            }
+        };
+
+        const MONTHS = { en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], ur: ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"] };
+
+        let currentLang = 'en', products = [], sales = [], categories = [], khataPeople = [], khataTrans = [], cart = [], db, shopName = "Dukaan Pro";
+        let selectedInventoryCategory = 'all', activePersonId = null, entryMode = 'cash', currentReportPeriod = 'daily', currentReportMonth = new Date().getMonth();
+        let itemsSoldPeriod = 'daily';
+        let authObj, dbObj;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'dukaan-pro-v1';
+
+        // Initialization
+        const initDB = () => new Promise((resolve) => {
+            const req = indexedDB.open('DukaanProDB', 2);
+            req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains('products')) db.createObjectStore('products', { keyPath: 'id' });
+                if (!db.objectStoreNames.contains('sales')) db.createObjectStore('sales', { keyPath: 'id' });
+                if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'key' });
+                if (!db.objectStoreNames.contains('categories')) db.createObjectStore('categories', { keyPath: 'id' });
+                if (!db.objectStoreNames.contains('khata_people')) db.createObjectStore('khata_people', { keyPath: 'id' });
+                if (!db.objectStoreNames.contains('khata_trans')) db.createObjectStore('khata_trans', { keyPath: 'id' });
+            };
+            req.onsuccess = () => resolve(req.result);
+        });
+
+        const putData = (store, data) => new Promise(r => { const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).put(data).onsuccess = () => r(); });
+        const deleteData = (store, id) => new Promise(r => { const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).delete(id).onsuccess = () => r(); });
+
+        const loadData = async () => {
+            products = await new Promise(r => db.transaction('products').objectStore('products').getAll().onsuccess = e => r(e.target.result));
+            sales = await new Promise(r => db.transaction('sales').objectStore('sales').getAll().onsuccess = e => r(e.target.result));
+            categories = await new Promise(r => db.transaction('categories').objectStore('categories').getAll().onsuccess = e => r(e.target.result));
+            khataPeople = await new Promise(r => db.transaction('khata_people').objectStore('khata_people').getAll().onsuccess = e => r(e.target.result));
+            khataTrans = await new Promise(r => db.transaction('khata_trans').objectStore('khata_trans').getAll().onsuccess = e => r(e.target.result));
+            
+            const shopNameSet = await new Promise(r => db.transaction('settings').objectStore('settings').get('shopName').onsuccess = e => r(e.target.result));
+            if (shopNameSet) { shopName = shopNameSet.value; document.getElementById('header-shop-name').innerText = shopName; document.getElementById('setup-screen').classList.add('hidden'); }
+            else { document.getElementById('setup-screen').classList.remove('hidden'); }
+
+            const lastBackupSet = await new Promise(r => db.transaction('settings').objectStore('settings').get('lastBackupDate').onsuccess = e => r(e.target.result));
+            const now = Date.now();
+            if (lastBackupSet) {
+                const diffDays = (now - lastBackupSet.value) / (1000 * 60 * 60 * 24);
+                if (diffDays >= 15) document.getElementById('backup-reminder-modal').classList.remove('hidden');
+            } else {
+                await putData('settings', { key: 'lastBackupDate', value: now });
+            }
+
+            updateDropdowns();
+            renderAll();
+        };
+
+        const updateDropdowns = () => {
+            const curY = new Date().getFullYear(); const uniqueYears = Array.from(new Set([curY, ...sales.map(s => new Date(s.date).getFullYear())])).sort((a,b) => b-a);
+            const options = uniqueYears.map(y => `<option value="${y}" ${y === curY ? 'selected' : ''}>${y}</option>`).join('');
+            if (document.getElementById('report-year-input')) document.getElementById('report-year-input').innerHTML = options;
+            if (document.getElementById('report-yearly-input')) document.getElementById('report-yearly-input').innerHTML = options;
+        };
+
+        // UI Handlers (Globally exposed)
+        window.switchTab = (id) => {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById(id); if(target) target.classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.replace('text-indigo-600', 'text-slate-500'));
+            const fab = document.getElementById('btn-sales');
+            if(id === 'sales') { fab.classList.replace('bg-indigo-600', 'bg-indigo-500'); }
+            else { 
+                fab.classList.replace('bg-indigo-500', 'bg-indigo-600');
+                const navId = (id === 'khata-details' || id === 'items-sold-view' || id === 'shortage-view') ? 'khata' : id;
+                const activeBtn = document.getElementById('btn-' + (id === 'items-sold-view' || id === 'shortage-view' ? 'dashboard' : navId)); 
+                if(activeBtn) activeBtn.classList.replace('text-slate-500', 'text-indigo-600'); 
+            }
+            if(id === 'items-sold-view') renderItemsSoldReport();
+            if(id === 'shortage-view') renderShortageList();
+        };
+
+        window.renderCategories = () => { 
+            const now = new Date(); const todayStart = new Date(now).setHours(0,0,0,0); const d = now.getDay(); const diff = now.getDate() - d + (d === 0 ? -6 : 1); const weekStart = new Date(now.setDate(diff)).setHours(0,0,0,0); const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).setHours(0,0,0,0);
+            document.getElementById('category-sales-list').innerHTML = categories.map(cat => { 
+                const cP = products.filter(p => p.categoryId === cat.id).map(p => p.id); 
+                const cS = sales.filter(s => cP.includes(s.productId)); 
+                const tT = cS.filter(s => s.date >= todayStart).reduce((a,b)=>a+b.total,0); 
+                const wT = cS.filter(s => s.date >= weekStart).reduce((a,b)=>a+b.total,0); 
+                const mT = cS.filter(s => s.date >= monthStart).reduce((a,b)=>a+b.total,0); 
+                return `<div class="card-premium p-6 space-y-4"><div class="flex justify-between items-center border-b border-slate-800 pb-3"><h4 class="text-lg font-black text-white">${cat.name}</h4><button onclick="window.deleteCategory('${cat.id}')" class="text-slate-600 hover:text-rose-400"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button></div><div class="grid grid-cols-3 gap-4 text-center"><div><p class="text-[8px] font-black text-slate-500 uppercase">${LABELS[currentLang].today}</p><p class="text-xs font-bold text-indigo-400">Rs.${tT.toLocaleString()}</p></div><div><p class="text-[8px] font-black text-slate-500 uppercase">${LABELS[currentLang].weekly}</p><p class="text-xs font-bold text-emerald-400">Rs.${wT.toLocaleString()}</p></div><div><p class="text-[8px] font-black text-slate-500 uppercase">${LABELS[currentLang].monthly}</p><p class="text-xs font-bold text-amber-400">Rs.${mT.toLocaleString()}</p></div></div></div>`; 
+            }).join(''); 
+            document.getElementById('inventory-category-chips').innerHTML = [{id:'all',name:LABELS[currentLang].all}, ...categories].map(c => `<button onclick="window.setInventoryCategory('${c.id}')" class="chip ${selectedInventoryCategory === c.id ? 'active' : ''}">${c.name}</button>`).join(''); 
+            document.getElementById('p-category').innerHTML = `<option value="">${LABELS[currentLang].unassigned}</option>` + categories.map(c => `<option value="${c.id}">${c.name}</option>`).join(''); 
+        };
+
+        window.setInventoryCategory = (id) => { selectedInventoryCategory = id; window.renderInventory(); window.renderCategories(); };
+        window.renderInventory = () => { 
+            const q = document.getElementById('inventory-search').value.toLowerCase(); 
+            let list = products.filter(p => p.name.toLowerCase().includes(q)); 
+            if (selectedInventoryCategory !== 'all') list = list.filter(p => p.categoryId === selectedInventoryCategory); 
+            document.getElementById('product-list').innerHTML = list.map(p => {
+                const unitText = LABELS[currentLang][p.unit || 'single'];
+                return `<div class="card-premium p-5 flex items-center justify-between"><div class="flex items-center gap-4">${p.image ? `<img src="${p.image}" class="thumb-inventory">` : `<div class="thumb-inventory flex items-center justify-center bg-slate-800 text-slate-600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>`}<div>${p.code ? `<span class="block text-[8px] font-black text-indigo-400 tracking-tighter bg-indigo-900/30 px-1.5 py-0.5 rounded mb-1 inline-block font-mono">#${p.code}</span>` : ''}<h5 class="font-bold text-white">${p.name}</h5><p class="text-[10px] text-slate-500 mt-1 uppercase">Price: <span class="text-indigo-400">Rs.${p.sellPrice}</span> • Stock: <span class="${p.stock < 10 ? 'text-rose-400' : 'text-emerald-400'}">${p.stock} ${unitText}</span></p></div></div><div class="flex gap-2"><button onclick="window.editProduct('${p.id}')" class="p-2 text-slate-500 hover:text-indigo-400"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button onclick="window.deleteProduct('${p.id}')" class="p-2 text-slate-500 hover:text-rose-400"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button></div></div>`;
+            }).join(''); 
+        };
+
+        window.handleSetupFinish = async () => { const input = document.getElementById('setup-shop-input').value.trim(); if (!input) return; await putData('settings', { key: 'shopName', value: input }); await loadData(); };
+        window.toggleLanguage = () => { currentLang = currentLang === 'en' ? 'ur' : 'en'; document.body.classList.toggle('lang-ur', currentLang === 'ur'); document.getElementById('lang-btn').innerText = currentLang === 'en' ? 'اردو' : 'EN'; translateUI(); };
+        window.changeReportPeriod = (p) => { currentReportPeriod = p; document.querySelectorAll('.report-tab-btn').forEach(b => b.classList.remove('active')); document.getElementById(`report-${p}-btn`).classList.add('active'); document.getElementById('month-selector').classList.toggle('hidden', p !== 'monthly'); document.getElementById('week-selector').classList.toggle('hidden', p !== 'weekly'); document.getElementById('year-selector').classList.toggle('hidden', p !== 'yearly'); window.renderReports(); };
+        window.renderReports = () => {
+            const monthChips = document.getElementById('month-chips');
+            if (monthChips) monthChips.innerHTML = MONTHS[currentLang].map((n, i) => `<button onclick="window.setReportMonth(${i})" class="chip ${currentReportMonth === i ? 'active' : ''}">${n}</button>`).join('');
+            let filtered = getFilteredSales();
+            const totalA = filtered.reduce((a,b)=>a+b.total,0); const totalP = filtered.reduce((a,b)=>a+b.profit,0); const sCount = filtered.length; const iSold = filtered.reduce((a,b)=>a+b.quantity, 0);
+            const statsContainer = document.getElementById('report-stats');
+            if (statsContainer) statsContainer.innerHTML = `<div class="card-premium p-5 flex flex-col justify-center"><p class="text-slate-500 text-[9px] font-black uppercase tracking-widest">${LABELS[currentLang].totalSales}</p><h3 class="text-xl font-black text-white mt-1">Rs.${totalA.toLocaleString()}</h3></div><div class="card-premium p-5 flex flex-col justify-center"><p class="text-slate-500 text-[9px] font-black uppercase tracking-widest">${LABELS[currentLang].totalProfit}</p><h3 class="text-xl font-black text-emerald-400 mt-1">Rs.${totalP.toLocaleString()}</h3></div><button onclick="window.switchTab('items-sold-view')" class="card-premium p-5 text-left hover:border-indigo-500 transition-all active:scale-95"><p class="text-slate-500 text-[9px] font-black uppercase tracking-widest">${LABELS[currentLang].salesCount}</p><h3 class="text-xl font-black text-blue-400 mt-1">${sCount}</h3></button><button onclick="window.switchTab('items-sold-view')" class="card-premium p-5 text-left hover:border-indigo-500 transition-all active:scale-95"><p class="text-slate-500 text-[9px] font-black uppercase tracking-widest">${LABELS[currentLang].itemsSold}</p><h3 class="text-xl font-black text-amber-400 mt-1">${iSold}</h3></button>`;
+        };
+        window.setReportMonth = (m) => { currentReportMonth = m; window.renderReports(); };
+        window.changeItemsSoldPeriod = (p) => { itemsSoldPeriod = p; document.querySelectorAll('.sold-tab-btn').forEach(b => b.classList.remove('active')); document.getElementById(`sold-${p}-btn`).classList.add('active'); renderItemsSoldReport(); };
+
+        window.openProductModal = () => { 
+            const form = document.getElementById('product-form'); if (form) form.reset(); 
+            document.getElementById('edit-product-id').value = ''; document.getElementById('p-image-data').value = '';
+            document.getElementById('img-preview').src = ''; document.getElementById('img-preview').classList.add('hidden');
+            document.getElementById('img-placeholder').classList.remove('hidden'); document.getElementById('p-unit').value = 'single'; 
+            document.getElementById('product-modal').classList.remove('hidden'); 
+        };
+        window.closeProductModal = () => document.getElementById('product-modal').classList.add('hidden');
+        window.saveProduct = async (e) => { 
+            e.preventDefault(); 
+            await putData('products', { id: document.getElementById('edit-product-id').value || crypto.randomUUID(), name: document.getElementById('p-name').value.trim(), code: document.getElementById('p-code').value.trim(), unit: document.getElementById('p-unit').value, categoryId: document.getElementById('p-category').value, costPrice: parseFloat(document.getElementById('p-cost').value), sellPrice: parseFloat(document.getElementById('p-sell').value), otherExpenses: parseFloat(document.getElementById('p-expenses').value || 0), stock: parseInt(document.getElementById('p-stock').value), image: document.getElementById('p-image-data').value, createdAt: Date.now() }); 
+            await loadData(); window.closeProductModal(); 
+        };
+        window.editProduct = (id) => { 
+            const p = products.find(x => x.id === id); 
+            document.getElementById('edit-product-id').value = p.id; document.getElementById('p-name').value = p.name; 
+            document.getElementById('p-cost').value = p.costPrice; document.getElementById('p-sell').value = p.sellPrice; 
+            document.getElementById('p-stock').value = p.stock; document.getElementById('p-expenses').value = p.otherExpenses || 0; 
+            document.getElementById('p-code').value = p.code || ""; document.getElementById('p-unit').value = p.unit || "single"; 
+            document.getElementById('p-category').value = p.categoryId || ''; 
+            if (p.image) { document.getElementById('p-image-data').value = p.image; document.getElementById('img-preview').src = p.image; document.getElementById('img-preview').classList.remove('hidden'); document.getElementById('img-placeholder').classList.add('hidden'); } 
+            else { document.getElementById('p-image-data').value = ''; document.getElementById('img-preview').classList.add('hidden'); document.getElementById('img-placeholder').classList.remove('hidden'); }
+            document.getElementById('product-modal').classList.remove('hidden'); 
+        };
+        window.deleteProduct = async (id) => { if(confirm("Remove item?")) { await deleteData('products', id); await loadData(); } };
+        window.handleImageSelect = (e) => { 
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader(); r.onload = (ev) => { document.getElementById('p-image-data').value = ev.target.result; document.getElementById('img-preview').src = ev.target.result; document.getElementById('img-preview').classList.remove('hidden'); document.getElementById('img-placeholder').classList.add('hidden'); }; 
+            r.readAsDataURL(f); 
+        };
+        window.openPersonModal = () => { document.getElementById('person-modal-title').innerText = LABELS[currentLang].addPerson; document.getElementById('edit-person-id').value = ''; document.getElementById('k-name').value = ''; document.getElementById('k-phone').value = ''; document.getElementById('person-modal').classList.remove('hidden'); };
+        window.editPerson = () => { const p = khataPeople.find(x => x.id === activePersonId); document.getElementById('person-modal-title').innerText = LABELS[currentLang].editPerson; document.getElementById('edit-person-id').value = p.id; document.getElementById('k-name').value = p.name; document.getElementById('k-phone').value = p.phone || ''; document.getElementById('person-modal').classList.remove('hidden'); };
+        window.savePerson = async () => { const name = document.getElementById('k-name').value.trim(); if(!name) return; const id = document.getElementById('edit-person-id').value || crypto.randomUUID(); await putData('khata_people', { id, name, phone: document.getElementById('k-phone').value, date: Date.now() }); document.getElementById('person-modal').classList.add('hidden'); await loadData(); };
+        window.deletePerson = async (id) => { if(confirm("Delete person and history?")) { await deleteData('khata_people', id); khataTrans.filter(t => t.personId === id).forEach(async t => { if(t.productId) await adjustStock(t.productId, -t.qty, t.type); await deleteData('khata_trans', t.id); }); await loadData(); } };
+        window.viewKhataDetails = (id) => { activePersonId = id; const p = khataPeople.find(x => x.id === id); document.getElementById('active-khata-name').innerText = p.name; document.getElementById('active-khata-phone').innerText = p.phone || ""; window.switchTab('khata-details'); };
+        window.openEntryModal = () => { document.getElementById('entry-modal-title').innerText = LABELS[currentLang].addEntry; document.getElementById('edit-entry-id').value = ''; document.getElementById('e-amount').value = ''; document.getElementById('e-note').value = ''; document.getElementById('e-date').valueAsDate = new Date(); document.getElementById('e-product-id').innerHTML = products.map(p => `<option value="${p.id}">${p.name} (Rs.${p.sellPrice})</option>`).join(''); window.toggleEntryMode('cash'); document.getElementById('entry-modal').classList.remove('hidden'); };
+        window.toggleEntryMode = (mode) => { entryMode = mode; document.getElementById('mode-cash-btn').classList.toggle('active', mode === 'cash'); document.getElementById('mode-product-btn').classList.toggle('active', mode === 'product'); document.getElementById('entry-product-field').classList.toggle('hidden', mode === 'cash'); window.calculateEntryTotal(); };
+        window.calculateEntryTotal = () => { if (entryMode === 'product') { const pid = document.getElementById('e-product-id').value; const qty = parseInt(document.getElementById('e-qty').value) || 0; const p = products.find(x => x.id === pid); if (p) document.getElementById('e-amount').value = p.sellPrice * qty; } };
+        window.saveKhataEntry = async () => { const amount = parseFloat(document.getElementById('e-amount').value); const dateStr = document.getElementById('e-date').value; if(!amount || !dateStr) return; const existingId = document.getElementById('edit-entry-id').value; const type = document.getElementById('e-type').value; const date = new Date(dateStr).getTime(); if (existingId) { const old = khataTrans.find(x => x.id === existingId); if (old && old.productId) await adjustStock(old.productId, -old.qty, old.type); } const trans = { id: existingId || crypto.randomUUID(), personId: activePersonId, amount, type, note: document.getElementById('e-note').value, date, productId: entryMode === 'product' ? document.getElementById('e-product-id').value : null, qty: entryMode === 'product' ? parseInt(document.getElementById('e-qty').value) : null }; if (trans.productId) await adjustStock(trans.productId, trans.qty, trans.type); await putData('khata_trans', trans); document.getElementById('entry-modal').classList.add('hidden'); await loadData(); };
+        window.editTrans = (id) => { const t = khataTrans.find(x => x.id === id); document.getElementById('entry-modal-title').innerText = LABELS[currentLang].editEntry; document.getElementById('edit-entry-id').value = t.id; document.getElementById('e-type').value = t.type; document.getElementById('e-amount').value = t.amount; document.getElementById('e-note').value = t.note || ''; document.getElementById('e-date').valueAsDate = new Date(t.date); if (t.productId) { window.toggleEntryMode('product'); document.getElementById('e-product-id').value = t.productId; document.getElementById('e-qty').value = t.qty; } else window.toggleEntryMode('cash'); document.getElementById('entry-modal').classList.remove('hidden'); };
+        window.deleteTrans = async (id) => { if(confirm("Remove entry?")) { const t = khataTrans.find(x => x.id === id); if (t && t.productId) await adjustStock(t.productId, -t.qty, t.type); await deleteData('khata_trans', id); await loadData(); } };
+        window.saveCategory = async () => { const n = document.getElementById('category-input').value.trim(); if(!n) return; await putData('categories', { id: crypto.randomUUID(), name: n }); document.getElementById('category-input').value = ''; await loadData(); showToast("Added Group!"); };
+        window.deleteCategory = async (id) => { if(confirm("Remove group?")) { await deleteData('categories', id); await loadData(); } };
+        window.renderPOSItems = () => { 
+            const q = document.getElementById('pos-search').value.toLowerCase(); 
+            document.getElementById('pos-items').innerHTML = products.filter(p => p.name.toLowerCase().includes(q)).map(p => `<button onclick="window.addToCart('${p.id}')" class="text-left p-3 card-premium active:scale-95 flex items-center gap-3 overflow-hidden">${p.image ? `<img src="${p.image}" class="w-12 h-12 rounded-lg object-cover bg-slate-800 flex-shrink-0">` : `<div class="w-12 h-12 rounded-lg bg-slate-800 text-slate-600 flex items-center justify-center flex-shrink-0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>`}<div class="overflow-hidden"><p class="font-bold text-white text-xs truncate">${p.name}</p><p class="text-[10px] text-indigo-400 font-black">Rs.${p.sellPrice}</p></div></button>`).join(''); 
+        };
+        window.addToCart = (id) => { const p = products.find(x => x.id === id); const existing = cart.find(x => x.id === id); if (existing) existing.qty++; else cart.push({ ...p, qty: 1 }); window.renderCart(); };
+        window.updateQty = (id, delta) => { const i = cart.find(x => x.id === id); i.qty += delta; if (i.qty <= 0) cart = cart.filter(x => x.id !== id); window.renderCart(); };
+        window.clearCart = () => { cart = []; window.renderCart(); };
+        window.renderCart = () => { let t = 0; document.getElementById('cart-list').innerHTML = cart.map(i => { t += i.sellPrice * i.qty; const unitText = LABELS[currentLang][i.unit || 'single']; return `<div class="flex justify-between items-center bg-slate-900 p-4 rounded-2xl border border-slate-800"><p class="font-bold text-sm text-white">${i.name} (${i.qty} ${unitText})</p><div class="flex gap-2"><button onclick="window.updateQty('${i.id}', -1)" class="w-8 h-8 rounded-xl bg-slate-800">-</button><button onclick="window.updateQty('${i.id}', 1)" class="w-8 h-8 rounded-xl bg-slate-800">+</button></div></div>`; }).join(''); document.getElementById('cart-total').innerText = `Rs.${t.toLocaleString()}`; };
+        window.handleCheckout = async () => { if(cart.length === 0) return; const now = Date.now(); for(const item of cart) { const p = products.find(x => x.id === item.id); const landed = item.costPrice + (item.otherExpenses || 0); const profit = (item.sellPrice - landed) * item.qty; await putData('sales', { id: crypto.randomUUID(), productId: item.id, productName: item.name, quantity: item.qty, total: item.sellPrice * item.qty, profit: profit, date: now }); p.stock -= item.qty; await putData('products', p); } cart = []; await loadData(); window.switchTab('dashboard'); showToast("Sale Completed!"); };
+        window.backupData = async () => { const blob = new Blob([JSON.stringify({ products, sales, categories, khataPeople, khataTrans })], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup_${Date.now()}.json`; a.click(); await putData('settings', { key: 'lastBackupDate', value: Date.now() }); };
+        window.handleBackupReminderAction = async () => { await window.backupData(); document.getElementById('backup-reminder-modal').classList.add('hidden'); };
+        window.restoreData = (e) => { const reader = new FileReader(); reader.onload = async (ev) => { try { const data = JSON.parse(ev.target.result); if(data.products) for(const p of data.products) await putData('products', p); if(data.sales) for(const s of data.sales) await putData('sales', s); if(data.categories) for(const c of data.categories) await putData('categories', c); if(data.khataPeople) for(const k of data.khataPeople) await putData('khata_people', k); if(data.khataTrans) for(const t of data.khataTrans) await putData('khata_trans', t); await loadData(); showToast("Restored!"); } catch(e) { showToast("Error"); } }; reader.readAsText(e.target.files[0]); };
+
+        // Helper functions
+        const adjustStock = async (productId, qty, type) => { const p = products.find(x => x.id === productId); if (!p) return; if (type === 'receive') p.stock -= qty; else p.stock += qty; await putData('products', p); };
+        const getFilteredSales = () => {
+            if (currentReportPeriod === 'daily') { const today = new Date().setHours(0,0,0,0); return sales.filter(s => new Date(s.date).setHours(0,0,0,0) === today); } 
+            else if (currentReportPeriod === 'weekly') { const val = document.getElementById('report-week-input').value; if(!val) return []; const sel = new Date(val), d = sel.getDay(), diff = sel.getDate() - d + (d === 0 ? -6 : 1); const start = new Date(sel.setDate(diff)).setHours(0,0,0,0); const end = start + 7 * 24 * 60 * 60 * 1000; return sales.filter(s => s.date >= start && s.date < end); } 
+            else if (currentReportPeriod === 'monthly') { const year = parseInt(document.getElementById('report-year-input').value); return sales.filter(s => { const d = new Date(s.date); return d.getMonth() === currentReportMonth && d.getFullYear() === year; }); } 
+            else if (currentReportPeriod === 'yearly') { const year = parseInt(document.getElementById('report-yearly-input').value); return sales.filter(s => new Date(s.date).getFullYear() === year); }
+            return [];
+        };
+        const renderShortageList = () => {
+            const shortageItems = products.filter(p => p.stock < 10).sort((a,b) => a.stock - b.stock);
+            const container = document.getElementById('shortage-product-list');
+            if (!container) return;
+            container.innerHTML = shortageItems.map(p => `<div class="card-premium p-5 flex items-center justify-between cursor-pointer hover:border-indigo-500 transition-all active:scale-95" onclick="window.editProduct('${p.id}')"><div class="flex items-center gap-4">${p.image ? `<img src="${p.image}" class="thumb-inventory">` : `<div class="thumb-inventory flex items-center justify-center bg-slate-800 text-slate-600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>`}<div><h5 class="font-bold text-white text-lg">${p.name}</h5><p class="text-[10px] text-slate-500 uppercase font-black tracking-widest">${categories.find(c => c.id === p.categoryId)?.name || LABELS[currentLang].unassigned}</p></div></div><div class="text-right"><span class="text-[10px] font-black text-slate-500 uppercase block mb-1">Stock</span><span class="text-xl font-black text-rose-500 bg-rose-900/20 px-3 py-1 rounded-xl">${p.stock}</span></div></div>`).join('') || `<div class="col-span-full text-center py-20 text-slate-600 font-bold">No shortage!</div>`;
+        };
+        const renderItemsSoldReport = () => {
+            const now = new Date(); let filtered = [];
+            if (itemsSoldPeriod === 'daily') { filtered = sales.filter(s => new Date(s.date).setHours(0,0,0,0) === now.setHours(0,0,0,0)); }
+            else if (itemsSoldPeriod === 'weekly') { const d = now.getDay(), diff = now.getDate() - d + (d === 0 ? -6 : 1); const start = new Date(now.setDate(diff)).setHours(0,0,0,0); filtered = sales.filter(s => s.date >= start); }
+            else if (itemsSoldPeriod === 'monthly') { const start = new Date(now.getFullYear(), now.getMonth(), 1).setHours(0,0,0,0); filtered = sales.filter(s => s.date >= start); }
+            const grouped = filtered.reduce((acc, sale) => { 
+                const p = products.find(x => x.id === sale.productId);
+                const unitText = p ? LABELS[currentLang][p.unit || 'single'] : '';
+                const key = sale.productName + (unitText ? '||' + unitText : '') + (p && p.image ? '||' + p.image : '');
+                acc[key] = (acc[key] || 0) + sale.quantity; return acc; 
+            }, {});
+            const sorted = Object.entries(grouped).sort((a,b) => b[1] - a[1]);
+            document.getElementById('items-sold-list').innerHTML = sorted.map(([key, qty]) => {
+                const parts = key.split('||'); const name = parts[0]; const unit = parts[1] || ''; const img = parts[2] || null;
+                return `<div class="card-premium p-6 flex justify-between items-center"><div class="flex items-center gap-4">${img ? `<img src="${img}" class="thumb-inventory">` : `<div class="thumb-inventory flex items-center justify-center bg-slate-800 text-slate-600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>`}<h5 class="font-bold text-lg text-white">${name}</h5></div><div class="text-right"><span class="text-[10px] font-black text-slate-500 uppercase block mb-1">Qty</span><span class="text-xl font-black text-indigo-400 bg-indigo-400/10 px-3 py-1 rounded-xl">${qty} ${unit || ''}</span></div></div>`
+            }).join('') || `<div class="text-center py-20 text-slate-600 font-bold">No sales.</div>`;
+        };
+        const translateUI = () => { document.querySelectorAll('[data-t]').forEach(el => el.innerText = LABELS[currentLang][el.getAttribute('data-t')] || el.innerText); renderAll(); };
+        const showToast = (m) => { const t = document.getElementById('toast'); document.getElementById('toast-msg').innerText = m; t.classList.replace('hidden', 'flex'); setTimeout(() => t.classList.replace('flex', 'hidden'), 2000); };
+        
+        const renderDashboardSummary = () => {
+            const today = new Date().setHours(0,0,0,0);
+            const todS = sales.filter(s => new Date(s.date).setHours(0,0,0,0) === today).reduce((a, b) => a + b.total, 0);
+            const todP = sales.filter(s => new Date(s.date).setHours(0,0,0,0) === today).reduce((a, b) => a + b.profit, 0);
+            document.getElementById('today-sales-val').innerText = `Rs.${todS.toLocaleString()}`;
+            document.getElementById('today-profit-val').innerText = `Rs.${todP.toLocaleString()}`;
+            const sV = products.reduce((a, b) => a + (b.costPrice * b.stock), 0);
+            const lS = products.filter(p => p.stock < 10).length;
+            const data = [ { label: 'totalSales', val: sales.reduce((a,b)=>a+b.total,0), color: 'text-indigo-400', bg: 'bg-indigo-900/30', icon: 'M12 2v20M17 5l-5-3-5 3' }, { label: 'totalProfit', val: sales.reduce((a,b)=>a+b.profit,0), color: 'text-emerald-400', bg: 'bg-emerald-900/30', icon: 'm22 7-8.5 8.5-5-5L2 17' }, { label: 'stockValue', val: sV, color: 'text-amber-400', bg: 'bg-amber-900/30', icon: 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4', click: "window.switchTab('inventory')" }, { label: 'lowStock', val: lS, color: 'text-rose-400', bg: 'bg-rose-900/30', icon: 'm21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14', click: "window.switchTab('shortage-view')" } ];
+            document.getElementById('stat-cards').innerHTML = data.map(s => `<div ${s.click ? `onclick="${s.click}"` : ''} class="card-premium p-4 flex flex-col justify-between transition-all ${s.click ? 'cursor-pointer active:scale-95' : ''}"><div class="p-2 rounded-xl ${s.bg} ${s.color} w-fit mb-3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="${s.icon}"/></svg></div><div><p class="text-slate-500 text-[9px] font-black uppercase tracking-widest">${LABELS[currentLang][s.label]}</p><h3 class="text-lg font-black text-white mt-0.5">${s.label === 'lowStock' ? s.val : 'Rs.' + s.val.toLocaleString()}</h3></div></div>`).join('');
+        };
+        const renderHistory = () => { document.getElementById('sales-history').innerHTML = [...sales].sort((a,b) => b.date - a.date).map(s => `<div class="card-premium p-5 flex justify-between items-center"><div><h6 class="font-bold text-white text-sm">${s.productName} (${s.quantity})</h6><p class="text-[9px] text-slate-500 font-bold uppercase mt-1">${new Date(s.date).toLocaleDateString()}</p></div><div class="text-right"><p class="font-black text-white">Rs.${s.total}</p></div></div>`).join(''); };
+        const renderKhata = () => { const list = document.getElementById('khata-people-list'); if(!list) return; list.innerHTML = khataPeople.map(p => { const pT = khataTrans.filter(t => t.personId === p.id); const bal = pT.filter(t => t.type === 'receive').reduce((a,b)=>a+b.amount,0) - pT.filter(t => t.type === 'pay').reduce((a,b)=>a+b.amount,0); return `<div class="card-premium p-6 cursor-pointer" onclick="window.viewKhataDetails('${p.id}')"><div class="flex justify-between items-start mb-4"><div><h4 class="text-lg font-black text-white">${p.name}</h4><p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">${p.phone || 'No Phone'}</p></div><button onclick="event.stopPropagation(); window.deletePerson('${p.id}')" class="text-slate-700 hover:text-rose-500 p-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button></div><div><p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">${bal >= 0 ? LABELS[currentLang].youWillReceive : LABELS[currentLang].youHaveToPay}</p><p class="text-xl font-black ${bal >= 0 ? 'text-emerald-400' : 'text-rose-400'}">Rs.${Math.abs(bal).toLocaleString()}</p></div></div>`; }).join(''); };
+        const renderKhataDetails = () => { if(!activePersonId) return; const pT = khataTrans.filter(t => t.personId === activePersonId).sort((a,b) => b.date - a.date); const rec = pT.filter(t => t.type === 'receive').reduce((a,b)=>a+b.amount,0); const pay = pT.filter(t => t.type === 'pay').reduce((a,b)=>a+b.amount,0); document.getElementById('details-receive-val').innerText = `Rs.${rec.toLocaleString()}`; document.getElementById('details-pay-val').innerText = `Rs.${pay.toLocaleString()}`; document.getElementById('khata-trans-list').innerHTML = pT.map(t => `<div class="card-premium p-4 flex justify-between items-center"><div class="flex items-center gap-3"><div class="p-2 rounded-xl ${t.type === 'receive' ? 'bg-emerald-900/30 text-emerald-400' : 'bg-rose-900/30 text-rose-400'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="${t.type === 'receive' ? 'M12 19V5M19 12l-7 7-7-7' : 'M12 5v14M5 12l7-7 7 7'}"/></svg></div><div><p class="font-bold text-sm text-white">${t.note || (t.productId ? products.find(x=>x.id===t.productId)?.name + ' x' + t.qty : 'Entry')}</p><p class="text-[9px] text-slate-500 uppercase">${new Date(t.date).toLocaleDateString()}</p></div></div><div class="flex items-center gap-4"><p class="font-black ${t.type === 'receive' ? 'text-emerald-400' : 'text-rose-400'}">Rs.${t.amount}</p><div class="flex gap-1"><button onclick="window.editTrans('${t.id}')" class="p-2 text-slate-500 hover:text-indigo-400"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button onclick="window.deleteTrans('${t.id}')" class="p-2 text-slate-500 hover:text-rose-500"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button></div></div></div>`).join(''); };
+        const renderAll = () => { const d = new Date().toLocaleDateString(); document.getElementById('current-date').innerText = d; renderDashboardSummary(); window.renderInventory(); window.renderPOSItems(); window.renderCart(); renderHistory(); window.renderReports(); renderKhata(); renderKhataDetails(); window.renderCategories(); };
+
+        window.onload = async () => { db = await initDB(); await loadData(); window.switchTab('dashboard'); };
+    </script>
+</body>
+</html>
